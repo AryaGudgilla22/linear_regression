@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Linear Regression - TensorFlow.js</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.10.0"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <h2>Linear Regression using TensorFlow.js</h2>
+  <button onclick="runModel()">Train Model</button>
+  <p id="result"></p>
+  <canvas id="chart" width="400" height="300"></canvas>
+
+<script>
+async function runModel() {
+
+  // Data (same as Python)
+  const x = tf.tensor([1, 2, 3, 4, 5]);
+  const y = tf.tensor([3, 5, 7, 9, 11]);
+
+  // Model
+  const model = tf.sequential();
+  model.add(tf.layers.dense({units: 1, inputShape: [1]}));
+
+  model.compile({
+    optimizer: tf.train.sgd(0.01),
+    loss: 'meanSquaredError'
+  });
+
+  // Train
+  await model.fit(x, y, {epochs: 500});
+
+  // Predict
+  const prediction = model.predict(tf.tensor([6]));
+  const value = prediction.dataSync()[0];
+
+  document.getElementById("result").innerText =
+    "Prediction for x = 6: " + value.toFixed(2);
+
+  // Plot
+  const xs = [1,2,3,4,5];
+  const ys = [3,5,7,9,11];
+  const preds = xs.map(v => model.predict(tf.tensor([v])).dataSync()[0]);
+
+  new Chart(document.getElementById("chart"), {
+    type: 'scatter',
+    data: {
+      datasets: [
+        {
+          label: "Actual Data",
+          data: xs.map((v,i)=>({x:v, y:ys[i]}))
+        },
+        {
+          label: "Predicted Line",
+          type: "line",
+          data: xs.map((v,i)=>({x:v, y:preds[i]}))
+        }
+      ]
+    }
+  });
+}
+</script>
+</body>
+</html>
